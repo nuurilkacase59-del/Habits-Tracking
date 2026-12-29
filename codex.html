@@ -356,6 +356,170 @@
           align-items: start;
         }
       }
+      @property --p {
+        syntax: "<percentage>";
+        inherits: false;
+        initial-value: 0%;
+      }
+      .anim > *,
+      .anim .grid > .card {
+        animation: up 0.45s both;
+      }
+      .anim > :nth-child(3),
+      .anim .grid > :nth-child(2) {
+        animation-delay: 0.07s;
+      }
+      .anim > :nth-child(4),
+      .anim .grid > :nth-child(3) {
+        animation-delay: 0.14s;
+      }
+      .anim > :nth-child(5),
+      .anim .grid > :nth-child(4) {
+        animation-delay: 0.21s;
+      }
+      .anim .ring {
+        animation: ring 1s both;
+      }
+      .anim .bars div {
+        transform-origin: bottom;
+        animation: grow 0.8s both;
+      }
+      .pop {
+        animation: pop 0.45s;
+      }
+      .sub {
+        animation: up 0.25s both;
+      }
+      button {
+        transition:
+          transform 0.15s,
+          background 0.25s,
+          color 0.25s;
+      }
+      button:active {
+        transform: scale(0.94);
+      }
+      .card {
+        box-shadow: 0 4px 14px #23140c14;
+        transition: transform 0.2s;
+      }
+      @media (hover: hover) {
+        .grid .card:hover {
+          transform: translateY(-3px);
+        }
+      }
+      .badge {
+        display: inline-grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #ffc53d, #c2410c);
+        color: #fff;
+        margin-right: 8px;
+        vertical-align: middle;
+        box-shadow: 0 3px 8px #c2410c55;
+      }
+      nav svg.i {
+        width: 40px;
+        height: 28px;
+        padding: 3px 9px;
+        border-radius: 14px;
+        transition: 0.3s;
+      }
+      nav .on svg.i {
+        background: var(--card);
+        transform: translateY(-3px);
+      }
+      #toasts {
+        position: fixed;
+        top: calc(12px + env(safe-area-inset-top, 0px));
+        left: 0;
+        right: 0;
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        z-index: 30;
+        pointer-events: none;
+      }
+      .toast {
+        background: #23140c;
+        color: #fff8f2;
+        border-left: 5px solid #ffc53d;
+        padding: 12px 18px;
+        border-radius: 14px;
+        box-shadow: 0 8px 24px #0005;
+        animation:
+          up 0.3s both,
+          out 0.3s 2.7s forwards;
+      }
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: #0007;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        z-index: 20;
+      }
+      .modal > div {
+        width: min(340px, 100%);
+        background: var(--bg);
+        animation: pop 0.35s;
+      }
+      .confetti {
+        position: fixed;
+        top: -12px;
+        width: 9px;
+        height: 14px;
+        z-index: 25;
+        pointer-events: none;
+        animation: fall 2.2s ease-in forwards;
+      }
+      @keyframes up {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+      }
+      @keyframes pop {
+        40% {
+          transform: scale(1.15);
+        }
+      }
+      @keyframes ring {
+        from {
+          --p: 0%;
+        }
+      }
+      @keyframes grow {
+        from {
+          transform: scaleY(0);
+        }
+      }
+      @keyframes out {
+        to {
+          opacity: 0;
+          transform: translateY(-12px);
+        }
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(105vh) rotate(700deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation-duration: 0.01s !important;
+          transition: none !important;
+        }
+        .toast {
+          animation: none;
+        }
+        .confetti {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body>
@@ -470,14 +634,77 @@
         me = null;
       const uid = () =>
         Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      let lastPct = 0,
+        shown = "";
+      function toast(m) {
+        let box = document.getElementById("toasts");
+        if (!box) {
+          box = document.createElement("div");
+          box.id = "toasts";
+          box.setAttribute("role", "status");
+          document.body.append(box);
+        }
+        const t = document.createElement("div");
+        t.className = "toast";
+        t.textContent = m;
+        box.append(t);
+        setTimeout(() => t.remove(), 3000);
+      }
+      function party() {
+        for (let i = 0; i < 60; i++) {
+          const p = document.createElement("i");
+          p.className = "confetti";
+          p.style.cssText =
+            "left:" +
+            Math.random() * 100 +
+            "%;background:" +
+            ["#C2410C", "#FFC53D", "#166534", "#9A3412"][i % 4] +
+            ";animation-delay:" +
+            Math.random() * 0.6 +
+            "s";
+          document.body.append(p);
+          setTimeout(() => p.remove(), 3000);
+        }
+      }
+      function ask(m, yes) {
+        const d = document.createElement("div");
+        d.className = "modal";
+        d.setAttribute("role", "alertdialog");
+        d.innerHTML =
+          '<div class="card"><p></p><div class="row"><button>' +
+          L("Maya", "No") +
+          '</button><button class="main" style="width:auto">' +
+          L("Haa", "Yes") +
+          "</button></div></div>";
+        d.querySelector("p").textContent = m;
+        const [no, ok] = d.querySelectorAll("button");
+        no.onclick = () => d.remove();
+        ok.onclick = () => {
+          d.remove();
+          yes();
+        };
+        document.body.append(d);
+        no.focus();
+      }
       function save() {
         try {
           localStorage.setItem(KEY, JSON.stringify(H));
           err = "";
         } catch (e) {
           err = L("Xogta lama kaydin karo.", "Cannot save data.");
+          toast(err);
         }
+        const win = tab === "Maanta" && lastPct < 100 && pct(sel) === 100;
         draw();
+        if (win) {
+          party();
+          toast(
+            L(
+              "Hambalyo! Dhammaan waad dhammaysay 🎉",
+              "Congratulations! All done 🎉",
+            ),
+          );
+        }
       }
       const users = () => {
         try {
@@ -508,6 +735,7 @@
         sel = new Date();
         err = "";
         draw();
+        toast(L("Soo dhawoow, ", "Welcome, ") + name);
       }
       async function login(isNew) {
         const name = document
@@ -519,6 +747,7 @@
           has = Object.hasOwn(all, name);
         const fail = (m) => {
           document.getElementById("msg").textContent = m;
+          toast(m);
         };
         if (!name || pass.length < 6)
           return fail(
@@ -553,6 +782,7 @@
         H = [];
         tab = "Sign";
         draw();
+        toast(L("Waad ka baxday", "Logged out"));
       }
       function streak() {
         let i = count(new Date()) ? 0 : 1,
@@ -641,9 +871,9 @@
                     "Hambalyo! Geedkaagu wuu koray.",
                     "Well done! Your tree grew.",
                   )) +
-            '</div><div class="ring" style="background:conic-gradient(#FFC53D ' +
+            '</div><div class="ring" style="--p:' +
             p +
-            '%,#7c2d12 0)"><span>' +
+            '%;background:conic-gradient(#FFC53D var(--p),#7c2d12 0)"><span>' +
             p +
             "%</span></div></div>";
           o += '<div class="grid">';
@@ -671,9 +901,9 @@
               i +
               '" aria-expanded="' +
               (open === i) +
-              '">' +
+              '"><span class="badge">' +
               ICON[h.icon || 0] +
-              " <b>" +
+              "</span><b>" +
               esc(h.name) +
               "</b><br><small>" +
               esc(h.goal) +
@@ -958,6 +1188,9 @@
       };
       function draw() {
         document.documentElement.lang = lang;
+        lastPct = me ? pct(sel) : 0;
+        app.className = shown !== tab ? "anim" : "";
+        shown = tab;
         app.innerHTML =
           (tab === "Add"
             ? ""
@@ -1025,9 +1258,12 @@
           draw();
         } else if (d.tick) {
           const h = H[d.tick],
-            k = key(sel);
+            k = key(sel),
+            i = d.tick;
           h.done[k] ? delete h.done[k] : (h.done[k] = 1);
           save();
+          const n = app.querySelector('[data-tick="' + i + '"]');
+          if (n) n.classList.add("pop");
         } else if (d.icon) {
           icon = +d.icon;
           app
@@ -1063,14 +1299,13 @@
           tab = "Maanta";
           sel = new Date();
           save();
+          toast(L("Waa la kaydiyay ✓", "Saved ✓"));
         } else if (d.del) {
-          if (d.sure) {
-            H.splice(d.del, 1);
+          ask(L("Ma tirtiraa caadadan?", "Delete this habit?"), () => {
+            H.splice(+d.del, 1);
             save();
-          } else {
-            d.sure = 1;
-            b.textContent = L("Hubaal? Mar kale riix", "Sure? Tap again");
-          }
+            toast(L("Waa la tirtiray", "Deleted"));
+          });
         } else if ("themeBtn" in d) {
           const r = document.documentElement,
             dark = r.dataset.theme
@@ -1089,6 +1324,23 @@
         tab = "Sign";
         draw();
       }
+
+      const rung = {};
+      setInterval(() => {
+        if (!me) return;
+        const n = new Date(),
+          t =
+            String(n.getHours()).padStart(2, "0") +
+            ":" +
+            String(n.getMinutes()).padStart(2, "0");
+        H.forEach((h) => {
+          const k = h.id + key(n) + t;
+          if (h.time === t && due(h, n) && !h.done[key(n)] && !rung[k]) {
+            rung[k] = 1;
+            toast("⏰ " + h.name);
+          }
+        });
+      }, 20000);
     </script>
   </body>
 </html>
