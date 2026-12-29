@@ -1,0 +1,669 @@
+```html
+<!doctype html>
+<html lang="so">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Habits Tracking</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        box-sizing: border-box;
+        --bg: #fff8f2;
+        --card: #ffe8d6;
+        --ink: #23140c;
+        --sub: #9a3412;
+        --line: #e7c3a8;
+        --btn: #c2410c;
+        --on: #fff8f2;
+        color-scheme: light;
+        padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #23140c;
+          --card: #35231a;
+          --ink: #fff8f2;
+          --sub: #e7c3a8;
+          --line: #6b4a36;
+          --btn: #ffc53d;
+          --on: #23140c;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #23140c;
+        --card: #35231a;
+        --ink: #fff8f2;
+        --sub: #e7c3a8;
+        --line: #6b4a36;
+        --btn: #ffc53d;
+        --on: #23140c;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.4 "Space Grotesk",
+          system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 480px;
+        margin: auto;
+        padding: 24px 20px 90px;
+      }
+      h1 {
+        font-size: 32px;
+        margin: 0 0 16px;
+      }
+      small {
+        color: var(--sub);
+        font-size: 14px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: 0;
+        background: none;
+      }
+      .card {
+        background: var(--card);
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 12px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .week {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 8px;
+        margin-bottom: 16px;
+        text-align: center;
+      }
+      .week button,
+      .cal span {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 10px 0;
+      }
+      .week .on,
+      .cal .now {
+        background: var(--btn);
+        color: var(--on);
+      }
+      .hero {
+        background: #c2410c;
+        color: #fff8f2;
+      }
+      .hero b {
+        font-size: 40px;
+      }
+      .ring {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .ring span {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: #c2410c;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+      .dots {
+        display: flex;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .dots i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--line);
+      }
+      .dots i.on {
+        background: var(--btn);
+      }
+      .tick {
+        width: 52px;
+        height: 52px;
+        flex: none;
+        border: 2px solid var(--btn);
+        border-radius: 14px;
+        font-size: 24px;
+      }
+      .tick.on {
+        background: var(--btn);
+        color: var(--on);
+      }
+      .main {
+        width: 100%;
+        padding: 16px;
+        border-radius: 14px;
+        background: var(--btn);
+        color: var(--on);
+        font-weight: 700;
+      }
+      nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--bg);
+        display: flex;
+        justify-content: space-around;
+        padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+      }
+      nav button {
+        font-weight: 700;
+        opacity: 0.65;
+      }
+      nav .on {
+        color: var(--btn);
+        opacity: 1;
+      }
+      label {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+      input,
+      select {
+        display: block;
+        width: 100%;
+        margin-top: 6px;
+        padding: 14px;
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        background: var(--bg);
+        font-weight: 400;
+      }
+      .cal {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+        text-align: center;
+      }
+      .cal span {
+        background: none;
+      }
+      .cal .done {
+        background: #ffc53d;
+        color: #23140c;
+      }
+      .cal .now {
+        background: var(--btn);
+        color: var(--on);
+      }
+      .three {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .three b {
+        font-size: 28px;
+        display: block;
+      }
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+        height: 150px;
+        margin-top: 12px;
+      }
+      .bars div {
+        flex: 1;
+        background: var(--btn);
+        border-radius: 10px;
+        min-height: 4px;
+      }
+      .lab {
+        display: flex;
+        gap: 14px;
+        text-align: center;
+        font-size: 13px;
+      }
+      .lab span {
+        flex: 1;
+      }
+      svg.i {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vertical-align: -5px;
+      }
+      .topbar {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .topbar button {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 8px 12px;
+        font-weight: 700;
+      }
+      .open {
+        text-align: left;
+        padding: 0;
+        flex: 1;
+        min-width: 0;
+      }
+      .sub {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+        text-align: left;
+      }
+      .box {
+        width: 28px;
+        height: 28px;
+        border: 2px solid var(--btn);
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .sub.on .box {
+        background: var(--btn);
+        color: var(--on);
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        margin-top: 6px;
+        padding: 14px;
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        background: var(--bg);
+        color: var(--ink);
+        font: inherit;
+        font-weight: 400;
+      }
+      nav button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-size: 13px;
+      }
+      .card.wrap .row + .sub {
+        margin-top: 12px;
+      }
+      .week small {
+        display: block;
+        font-size: 11px;
+        color: inherit;
+      }
+      @media (min-width: 900px) {
+        main {
+          max-width: 980px;
+          margin-left: max(200px, calc(50% - 390px));
+          padding: 32px;
+        }
+        nav {
+          right: auto;
+          top: 0;
+          width: 180px;
+          flex-direction: column;
+          justify-content: center;
+          gap: 28px;
+          border-right: 1px solid var(--line);
+        }
+        nav button {
+          flex-direction: row;
+          gap: 10px;
+          font-size: 16px;
+          padding: 0 24px;
+        }
+        .grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0 14px;
+          align-items: start;
+        }
+      }
+      @property --p {
+        syntax: "<percentage>";
+        inherits: false;
+        initial-value: 0%;
+      }
+      .anim > *,
+      .anim .grid > .card {
+        animation: up 0.45s both;
+      }
+      .anim > :nth-child(3),
+      .anim .grid > :nth-child(2) {
+        animation-delay: 0.07s;
+      }
+      .anim > :nth-child(4),
+      .anim .grid > :nth-child(3) {
+        animation-delay: 0.14s;
+      }
+      .anim > :nth-child(5),
+      .anim .grid > :nth-child(4) {
+        animation-delay: 0.21s;
+      }
+      .anim .ring {
+        animation: ring 1s both;
+      }
+      .anim .bars div {
+        transform-origin: bottom;
+        animation: grow 0.8s both;
+      }
+      .pop {
+        animation: pop 0.45s;
+      }
+      .sub {
+        animation: up 0.25s both;
+      }
+      button {
+        transition:
+          transform 0.15s,
+          background 0.25s,
+          color 0.25s;
+      }
+      button:active {
+        transform: scale(0.94);
+      }
+      .card {
+        box-shadow: 0 4px 14px #23140c14;
+        transition: transform 0.2s;
+      }
+      @media (hover: hover) {
+        .grid .card:hover {
+          transform: translateY(-3px);
+        }
+      }
+      .badge {
+        display: inline-grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #ffc53d, #c2410c);
+        color: #fff;
+        margin-right: 8px;
+        vertical-align: middle;
+        box-shadow: 0 3px 8px #c2410c55;
+      }
+      nav svg.i {
+        width: 40px;
+        height: 28px;
+        padding: 3px 9px;
+        border-radius: 14px;
+        transition: 0.3s;
+      }
+      nav .on svg.i {
+        background: var(--card);
+        transform: translateY(-3px);
+      }
+      #toasts {
+        position: fixed;
+        top: calc(12px + env(safe-area-inset-top, 0px));
+        left: 0;
+        right: 0;
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        z-index: 30;
+        pointer-events: none;
+      }
+      .toast {
+        background: #23140c;
+        color: #fff8f2;
+        border-left: 5px solid #ffc53d;
+        padding: 12px 18px;
+        border-radius: 14px;
+        box-shadow: 0 8px 24px #0005;
+        animation:
+          up 0.3s both,
+          out 0.3s 2.7s forwards;
+      }
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: #0007;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        z-index: 20;
+      }
+      .modal > div {
+        width: min(340px, 100%);
+        background: var(--bg);
+        animation: pop 0.35s;
+      }
+      .confetti {
+        position: fixed;
+        top: -12px;
+        width: 9px;
+        height: 14px;
+        z-index: 25;
+        pointer-events: none;
+        animation: fall 2.2s ease-in forwards;
+      }
+      @keyframes up {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+      }
+      @keyframes pop {
+        40% {
+          transform: scale(1.15);
+        }
+      }
+      @keyframes ring {
+        from {
+          --p: 0%;
+        }
+      }
+      @keyframes grow {
+        from {
+          transform: scaleY(0);
+        }
+      }
+      @keyframes out {
+        to {
+          opacity: 0;
+          transform: translateY(-12px);
+        }
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(105vh) rotate(700deg);
+        }
+      }
+      button,
+      .card,
+      .badge,
+      svg.i {
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s,
+          filter 0.2s,
+          background 0.25s;
+      }
+      button.hov:not(:disabled) {
+        filter: brightness(1.08);
+        transform: translateY(-2px) scale(1.04);
+        box-shadow: 0 6px 16px #c2410c55;
+      }
+      button.open.hov,
+      button.sub.hov {
+        transform: translateX(4px);
+        box-shadow: none;
+      }
+      .card.hov {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 26px #c2410c40;
+      }
+      .hov .badge,
+      button.hov svg.i {
+        transform: rotate(-8deg) scale(1.15);
+      }
+      button.hov:active {
+        transform: scale(0.94);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation-duration: 0.01s !important;
+          transition: none !important;
+        }
+        .toast {
+          animation: none;
+        }
+        .confetti {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <nav id="nav"></nav>
+    <script>
+      const app=document.getElementById('app'),nav=document.getElementById('nav');
+      const DN=['Axa','Isn','Tal','Arb','Kha','Jim','Sab'],DL=['Axad','Isniin','Talaado','Arbaco','Khamiis','Jimce','Sabti'];
+      const MN=['Janaayo','Febraayo','Maarso','Abriil','Maajo','Juun','Luulyo','Agoosto','Sebtembar','Oktoobar','Nofembar','Diseembar'];
+      const svg=p=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>';
+      const ICON=['M4 21V11c0-4 8-8 8-8s8 4 8 8v10zM10 21v-5a2 2 0 0 1 4 0v5','M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z','M12 6C9 4 5 4 3 5v14c2-1 6-1 9 1 3-2 7-2 9-1V5c-2-1-6-1-9 1zv14','M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12','M12 3l3 6 6 1-4 4 1 7-6-3-6 3 1-7-4-4 6-1z','M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11z'].map(svg);
+      const NAV={Maanta:['Today','M3 11l9-8 9 8v10H3z'],Jadwal:['Calendar','M4 5h16v16H4zM4 10h16M8 3v4M16 3v4'],Horumar:['Progress','M5 21V11M12 21V4M19 21v-7'],Adiga:['You','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-7 16-7 16 0']};
+      let H=[],tab='Maanta',sel=new Date(),icon=0,err='',lang='so',open=-1,edit=-1;
+      const L=(so,en)=>lang==='so'?so:en;
+      const EDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],EDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],EMN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const dn=i=>L(DN,EDN)[i],mn=i=>L(MN,EMN)[i];
+      const pref=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+      try{lang=localStorage.getItem('habits-lang')||'so';const th=localStorage.getItem('habits-theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
+      const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+      const plus=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+      const esc=s=>String(s||'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+      const monday=()=>plus(new Date(),-((new Date().getDay()+6)%7));
+      const due=(h,d)=>h.days!=='sk'||d.getDay()!==5;
+      const count=d=>H.filter(h=>h.done[key(d)]).length;
+      let KEY='',me=null;
+      const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+      let lastPct=0,shown='';
+      function toast(m){let box=document.getElementById('toasts');if(!box){box=document.createElement('div');box.id='toasts';box.setAttribute('role','status');document.body.append(box)}const t=document.createElement('div');t.className='toast';t.textContent=m;box.append(t);setTimeout(()=>t.remove(),3000)}
+      function party(){for(let i=0;i<60;i++){const p=document.createElement('i');p.className='confetti';p.style.cssText='left:'+Math.random()*100+'%;background:'+['#C2410C','#FFC53D','#166534','#9A3412'][i%4]+';animation-delay:'+Math.random()*.6+'s';document.body.append(p);setTimeout(()=>p.remove(),3000)}}
+      function ask(m,yes){const d=document.createElement('div');d.className='modal';d.setAttribute('role','alertdialog');d.innerHTML='<div class="card"><p></p><div class="row"><button>'+L('Maya','No')+'</button><button class="main" style="width:auto">'+L('Haa','Yes')+'</button></div></div>';d.querySelector('p').textContent=m;const [no,ok]=d.querySelectorAll('button');no.onclick=()=>d.remove();ok.onclick=()=>{d.remove();yes()};document.body.append(d);no.focus()}
+      function save(){try{localStorage.setItem(KEY,JSON.stringify(H));err=''}catch(e){err=L('Xogta lama kaydin karo.','Cannot save data.');toast(err)}
+       const win=tab==='Maanta'&&lastPct<100&&pct(sel)===100;draw();if(win){party();toast(L('Hambalyo! Dhammaan waad dhammaysay 🎉','Congratulations! All done 🎉'))}}
+      const users=()=>{try{return JSON.parse(localStorage.getItem('habits-users'))||{}}catch(e){return {}}};
+      async function hash(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+      function enter(name){me={name};KEY='habits-data-'+name;try{H=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){H=[]}pref('habits-session',name);tab='Maanta';sel=new Date();err='';draw();toast(L('Soo dhawoow, ','Welcome, ')+name)}
+      async function login(isNew){
+       const name=document.getElementById('uname').value.trim().toLowerCase(),pass=document.getElementById('pass').value,all=users(),has=Object.hasOwn(all,name);
+       const fail=m=>{document.getElementById('msg').textContent=m;toast(m)};
+       if(!name||pass.length<6)return fail(L('Geli username iyo password ugu yaraan 6 xaraf.','Enter a username and a password of 6+ characters.'));
+       if(isNew){if(has)return fail(L('Username-kan waa la qaatay.','Username is taken.'));const salt=uid();all[name]={salt,hash:await hash(salt+pass)};pref('habits-users',JSON.stringify(all))}
+       else if(!has||all[name].hash!==await hash(all[name].salt+pass))return fail(L('Username ama password waa khalad.','Wrong username or password.'));
+       enter(name)}
+      function logout(){try{localStorage.removeItem('habits-session')}catch(e){}me=null;H=[];tab='Sign';draw();toast(L('Waad ka baxday','Logged out'))}
+      function streak(){let i=count(new Date())?0:1,n=0;while(count(plus(new Date(),-i))){n++;i++}return n}
+      const head=(s,t)=>'<small>'+s+'</small><h1>'+t+'</h1>';
+      const part=(h,d)=>{const k=key(d);if(h.done[k])return 1;const s=h.subs||[];return s.length?((h.sub||{})[k]||[]).filter(x=>s.includes(x)).length/s.length:0};
+      const pct=d=>{const k=key(d),a=H.filter(h=>due(h,d)&&(!h.start||d>=new Date(h.start)||h.done[k]));return a.length?Math.round(a.reduce((t,h)=>t+part(h,d),0)/a.length*100):0};
+      const views={
+      Sign(){return '<h1>Habits Tracking</h1><p>'+L('Soo gal ama is diiwaan geli.','Log in or sign up.')+'</p><label>Username<input id="uname" maxlength="30" autocomplete="username"></label><label>Password<input id="pass" type="password" autocomplete="current-password"></label><p id="msg" role="alert"></p><button class="main" data-login>'+L('Soo gal','Log in')+'</button><p></p><button class="main" data-sign>'+L('Is diiwaan geli','Sign up')+'</button>'},
+      Maanta(){
+       const list=H.map((h,i)=>[h,i]).filter(x=>due(x[0],sel)),n=list.filter(x=>x[0].done[key(sel)]).length,p=pct(sel),left=list.length-n;
+       let o=head(L(DL,EDL)[sel.getDay()]+', '+sel.getDate()+' '+mn(sel.getMonth()),L('Maanta waa adiga!','Today is yours!')+(me?' '+esc(me.name):''))+'<div class="week">';
+       for(let i=0;i<7;i++){const d=plus(monday(),i);o+='<button data-day="'+i+'" class="'+(key(d)===key(sel)?'on':'')+'"'+(d>new Date()?' disabled':'')+'>'+dn(d.getDay())+'<br><b>'+d.getDate()+'</b><small>'+(d>new Date()?'–':pct(d)+'%')+'</small></button>'}
+       o+='</div><div class="card hero row"><div><b>'+n+'/'+list.length+'</b><br>'+(!list.length?L('Ku dar caadadaada koowaad.','Add your first habit.'):left?left+L(' ayaa haray. Dhammee!',' left. Finish!'):L('Hambalyo! Geedkaagu wuu koray.','Well done! Your tree grew.'))+'</div><div class="ring" style="--p:'+p+'%;background:conic-gradient(#FFC53D var(--p),#7c2d12 0)"><span>'+p+'%</span></div></div>';
+       o+='<div class="grid">';
+       for(const [h,i] of list){const subs=h.subs||[],got=(h.sub||{})[key(sel)]||[],on=h.done[key(sel)];let dots='';
+        if(subs.length)subs.forEach(x=>dots+='<i class="'+(on||got.includes(x)?'on':'')+'"></i>');else for(let k=6;k>=0;k--)dots+='<i class="'+(h.done[key(plus(sel,-k))]?'on':'')+'"></i>';
+        o+='<div class="card wrap"><div class="row"><button class="open" data-open="'+i+'" aria-expanded="'+(open===i)+'"><span class="badge">'+ICON[h.icon||0]+'</span><b>'+esc(h.name)+'</b><br><small>'+esc(h.goal)+'</small><div class="dots">'+dots+'</div></button><button class="tick '+(on?'on':'')+'" data-'+(subs.length?'open':'tick')+'="'+i+'" aria-label="'+esc(h.name)+'">'+(on?'✓':'')+'</button></div>';
+        if(open===i){subs.forEach((x,j)=>{const c=on||got.includes(x);o+='<button class="sub '+(c?'on':'')+'" data-sub="'+j+'" aria-pressed="'+!!c+'"><span class="box">'+(c?'✓':'')+'</span>'+esc(x)+'</button>'});
+         o+='<div class="row"><button data-edit="'+i+'">'+L('Wax ka beddel','Edit')+'</button><button data-open="'+i+'">'+L('Xidh','Close')+'</button></div>'}
+        o+='</div>'}
+       return o+'</div><button class="main" data-tab="Add">+ '+L('Ku dar caado','Add habit')+'</button>'},
+      Add(){const h=H[edit]||{},f=(id,l,v,x)=>'<label>'+l+'<input id="'+id+'" value="'+esc(v)+'" '+x+'></label>';
+       return '<button data-tab="Maanta">&lt; '+L('Ka noqo','Back')+'</button><h1>'+(edit<0?L('Caado cusub','New habit'):L('Wax ka beddel','Edit habit'))+'</h1>'+f('name',L('Magaca','Name'),h.name,'maxlength="60"')+f('goal',L('Tirada maalintii','Daily goal'),h.goal,'maxlength="30"')+'<label>'+L('Qaybaha yaryar (mid kasta sadar)','Small steps (one per line)')+'<textarea id="subs" rows="5" placeholder="'+L('Subax','Fajr')+'&#10;'+L('Duhur','Dhuhr')+'">'+esc((h.subs||[]).join('\n'))+'</textarea></label><label>'+L('Maalmaha','Days')+'<select id="days"><option value="all">'+L('Maalin kasta','Every day')+'</option><option value="sk"'+(h.days==='sk'?' selected':'')+'>'+L('Sabti ilaa Khamiis','Saturday to Thursday')+'</option></select></label>'+f('time',L('Xusuusin','Reminder'),h.time,'type="time"')+'<div class="card"><b>'+L('Astaanta','Icon')+'</b><div class="row">'+ICON.map((c,i)=>'<button class="tick '+(i===icon?'on':'')+'" style="width:44px;height:44px" data-icon="'+i+'">'+c+'</button>').join('')+'</div></div><button class="main" data-save>'+L('Kaydi','Save')+'</button>'},
+      Jadwal(){
+       const t=new Date(),y=t.getFullYear(),m=t.getMonth(),skip=(new Date(y,m,1).getDay()+6)%7,len=new Date(y,m+1,0).getDate();
+       let c=L(['I','T','A','K','J','S','A'],['M','T','W','T','F','S','S']).map(x=>'<span><b>'+x+'</b></span>').join('')+'<span></span>'.repeat(skip);
+       for(let d=1;d<=len;d++)c+='<span class="'+(d===t.getDate()?'now':count(new Date(y,m,d))?'done':'')+'">'+d+'</span>';
+       const r=H.filter(h=>h.time&&due(h,t)).sort((a,b)=>a.time.localeCompare(b.time)).map(h=>'<div class="row"><span>'+esc(h.name)+'</span><b>'+esc(h.time)+'</b></div>').join('');
+       return head(L('Jadwal','Calendar'),mn(m)+' '+y)+'<div class="card cal">'+c+'</div><div class="card"><b>'+L('Xusuusin maanta','Reminders today')+'</b>'+(r||'<p>'+L('Weli xusuusin ma jirto.','No reminders yet.')+'</p>')+'</div>'},
+      Horumar(){
+       const t=new Date(),days=[0,1,2,3,4,5,6].map(i=>plus(monday(),i)),past=days.filter(d=>d<=t);
+       let all=0,done=0;past.forEach(d=>H.forEach(h=>{if(due(h,d)){all++;if(h.done[key(d)])done++}}));
+       const score=h=>past.filter(d=>h.done[key(d)]).length,best=[...H].sort((a,b)=>score(b)-score(a))[0];
+       return head(L('Toddobaadkan','This week'),L('Horumarkaaga','Your progress'))+'<div class="three">'+[[(all?Math.round(done/all*100):0)+'%',L('Joogtayn','Consistency')],[done,L('La qabtay','Completed')],[streak(),L('Maalmo xiriir ah','Day streak')]].map(x=>'<div class="card"><b>'+x[0]+'</b>'+x[1]+'</div>').join('')+'</div><div class="card"><b>'+L('Maalin kasta','Each day')+'</b><div class="bars">'+days.map(d=>'<div style="height:'+(d>t?0:pct(d))+'%"></div>').join('')+'</div><div class="lab">'+days.map(d=>'<span>'+dn(d.getDay())+'<br>'+(d>t?'–':pct(d)+'%')+'</span>').join('')+'</div></div>'+'<div class="card"><b>'+L('14-kii maalmood ee u dambeeyay','Last 14 days')+'</b>'+[...Array(14).keys()].map(i=>{const d=plus(t,-i);return '<div class="row"><span>'+dn(d.getDay())+' '+d.getDate()+' '+mn(d.getMonth())+'</span><b>'+pct(d)+'%</b></div>'}).join('')+'</div>'+(best?'<div class="card"><b>'+L('Caadada ugu fiican','Best habit')+'</b><div class="row"><span>'+esc(best.name)+'</span><span>'+score(best)+'/'+past.length+'</span></div></div>':'')+'<div class="card"><b>'+L('Geedkaagu wuu korayaa','Your tree is growing')+'</b><br>'+L('Sii wad, maalin kasta waraabi.','Keep going, water it daily.')+'</div>'},
+      Adiga(){return head('Habits Tracking',L('Adiga','You'))+'<button class="card" data-out>'+L('Ka bax','Log out')+' ('+esc(me.name)+')</button>'+H.map((h,i)=>'<div class="card row"><span>'+esc(h.name)+'</span><button data-del="'+i+'">'+L('Tirtir','Delete')+'</button></div>').join('')}
+      };
+      function draw(){
+       document.documentElement.lang=lang;lastPct=me?pct(sel):0;app.className=shown!==tab?'anim':'';shown=tab;
+       app.innerHTML=(tab==='Add'?'':'<div class="topbar"><button data-lang>'+L('English','Soomaali')+'</button><button data-theme-btn aria-label="Dark mode">'+svg('M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11z')+'</button></div>')+(err?'<p role="alert">'+err+'</p>':'')+views[tab]();
+       nav.hidden=tab==='Add'||tab==='Sign';
+       nav.innerHTML=Object.keys(NAV).map(x=>'<button data-tab="'+x+'" class="'+(x===tab?'on':'')+'">'+svg(NAV[x][1])+L(x,NAV[x][0])+'</button>').join('');
+      }
+      document.addEventListener('click',e=>{
+       const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+       if(d.tab){tab=d.tab;icon=0;edit=-1;open=-1;draw()}
+       else if(d.open){open=open===+d.open?-1:+d.open;draw()}
+       else if(d.edit){edit=+d.edit;icon=H[edit].icon||0;tab='Add';draw()}
+       else if(d.sub){const h=H[open],k=key(sel),x=h.subs[d.sub];h.sub=h.sub||{};let g=h.done[k]?[...h.subs]:h.sub[k]||[];g=g.includes(x)?g.filter(y=>y!==x):[...g,x];h.sub[k]=g;h.subs.every(y=>g.includes(y))?h.done[k]=1:delete h.done[k];save()}
+       else Sif('sign' in d)login(true);
+       else if('login' in d)login(false);
+       else if('out' in d)logout();
+       else if('lang' in d){lang=L('en','so');pref('habits-lang',lang);draw()}
+       else if(d.day){sel=plus(monday(),+d.day);draw()}
+       else if(d.tick){const h=H[d.tick],k=key(sel),i=d.tick;h.done[k]?delete h.done[k]:h.done[k]=1;save();const n=app.querySelector('[data-tick="'+i+'"]');if(n)n.classList.add('pop')}
+       else if(d.icon){icon=+d.icon;app.querySelectorAll('[data-icon]').forEach(x=>x.classList.toggle('on',x===b))}
+       else if('save' in d){const v=id=>document.getElementById(id).value.trim();if(!v('name'))return document.getElementById('name').focus();const o={name:v('name'),goal:v('goal'),days:v('days'),time:v('time'),icon,subs:[...new Set(v('subs').split('\n').map(x=>x.trim()).filter(Boolean))]};edit<0?H.push({...o,id:uid(),start:new Date().setHours(0,0,0,0),done:{}}):Object.assign(H[edit],o);edit=-1;tab='Maanta';sel=new Date();save();toast(L('Waa la kaydiyay ✓','Saved ✓'))}
+       else if(d.del){ask(L('Ma tirtiraa caadadan?','Delete this habit?'),()=>{H.splice(+d.del,1);save();toast(L('Waa la tirtiray','Deleted'))})}
+       else if('themeBtn' in d){const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';pref('habits-theme',r.dataset.theme)}
+      });
+      let who=null;try{who=localStorage.getItem('habits-session')}catch(e){}
+      if(who&&Object.hasOwn(users(),who))enter(who);else{tab='Sign';draw()}
+
+      const rung={};
+      setInterval(()=>{if(!me)return;const n=new Date(),t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');H.forEach(h=>{const k=h.id+key(n)+t;if(h.time===t&&due(h,n)&&!h.done[key(n)]&&!rung[k]){rung[k]=1;toast('⏰ '+h.name)}})},20000);
+      let hot=[];
+      function hover(x,y){hot.forEach(e=>e.classList.remove('hov'));hot=[];if(x===undefined)return;const t=document.elementFromPoint(x,y);if(!t)return;hot=[t.closest('button'),t.closest('.card')].filter(Boolean);hot.forEach(e=>e.classList.add('hov'))}
+      document.addEventListener('mousemove',e=>hover(e.clientX,e.clientY));
+      document.addEventListener('mouseleave',()=>hover());
+      ['touchstart','touchmove'].forEach(n=>document.addEventListener(n,e=>hover(e.touches[0].clientX,e.touches[0].clientY),{passive:true}));
+      ['touchend','touchcancel'].forEach(n=>document.addEventListener(n,()=>setTimeout(hover,250),{passive:true}));
+    </script>
+  </body>
+</html>
+```
